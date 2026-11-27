@@ -1,0 +1,12 @@
+# Fase 2 (comprensión de los datos)
+numpy
+pandas
+matplotlib
+pillow
+# Fases siguientes (preparación, modelado y despliegue)
+# torch / torchvision  -> instalar desde pytorch.org con CUDA 12.8+ para la RTX 5060 Ti
+# transformers
+# mediapipe
+# opencv-python
+# scikit-learn
+# gradio
