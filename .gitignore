@@ -1,6 +1,11 @@
 data/raw/
 data/processed/
+data/propias/
 *.zip
+models/*.onnx
+models/*.task
+models/openvino/
+models/cache/
 __pycache__/
 .ipynb_checkpoints/
 .venv/

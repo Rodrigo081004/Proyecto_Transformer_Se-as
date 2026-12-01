@@ -4,37 +4,48 @@ Proyecto final de Inteligencia Artificial (Universidad Andina del Cusco), equipo
 El sistema reconoce en tiempo real, con una cámara web, las letras del alfabeto de la lengua de señas americana (ASL)
 mediante un **Vision Transformer (ViT)** adaptado con **transfer learning**, siguiendo la metodología **CRISP-DM**.
 
-## Estado del proyecto
+**Para entrenar y ejecutar todo: ver [GUIA_ENTRENAMIENTO.md](GUIA_ENTRENAMIENTO.md).**
 
-| Fase CRISP-DM | Estado | Entregable |
+## Fases de CRISP-DM
+
+| Fase | Notebook / código | Qué se hace |
 |---|---|---|
-| 1. Comprensión del negocio | Completa (Avance 1) | Informe del Avance 1 |
-| 2. Comprensión de los datos | Completa (Avance 1) | `notebooks/01_comprension_de_datos.ipynb`, `reports/` |
-| 3. Preparación de los datos | Pendiente | — |
-| 4. Modelado | Pendiente | — |
-| 5. Evaluación | Pendiente | — |
-| 6. Despliegue | Pendiente | `app/` |
+| 1. Comprensión del negocio | Informe del Avance 1 | Objetivos, criterios de éxito, riesgos, plan |
+| 2. Comprensión de los datos | `notebooks/01_comprension_de_datos` | Análisis exploratorio del dataset ASL Alphabet |
+| 3. Preparación de los datos | `notebooks/02_preparacion_de_datos`, `src/preparar_datos.py`, `src/mano.py` | División por bloques, quitar marco, recorte de la mano con MediaPipe, aumento de datos |
+| 4. Modelado | `notebooks/03_modelado`, `src/modelo.py`, `src/entrenar.py` | ViT congelado + cabeza nueva de 29 clases (transfer learning); ResNet50 de comparación |
+| 5. Evaluación | `notebooks/04_evaluacion`, `src/evaluar.py`, `src/explicabilidad.py` | Métricas, matriz de confusión, fotos propias, mapas de atención, criterios de éxito |
+| 6. Despliegue | `notebooks/05_despliegue`, `src/exportar.py`, `src/inferencia.py`, `app/` | Exportación a ONNX/OpenVINO y aplicaciones con cámara y web |
 
 ## Estructura
 
 ```
-ASL_ViT/
-├── data/                 # dataset (no se sube al repositorio, ver data/README.md)
-├── notebooks/            # ciencia de datos: un notebook por fase de CRISP-DM
-│   ├── 01_comprension_de_datos.py     # fuente (formato percent, se abre en VS Code / Jupyter)
-│   └── 01_comprension_de_datos.ipynb  # notebook ejecutado con sus resultados
-├── reports/
-│   ├── figures/          # figuras generadas por los notebooks
-│   ├── tablas/           # tablas CSV
-│   └── resumen_eda.json  # cifras del análisis exploratorio
-├── tools/ejecutar_notebook.py         # ejecuta un notebook .py y guarda el .ipynb con salidas
-├── app/                  # aplicación de despliegue (fase 6), separada de la ciencia de datos
-└── requirements.txt
+├── GUIA_ENTRENAMIENTO.md     # paso a paso para instalar, entrenar y ejecutar
+├── requirements.txt
+├── data/                     # dataset (no se sube): raw/, processed/, propias/
+├── notebooks/                # un notebook por fase (fuente .py y .ipynb ejecutado)
+├── src/                      # código del proyecto
+│   ├── config.py             # rutas, clases e hiperparámetros
+│   ├── mano.py               # detección y recorte de la mano (MediaPipe)
+│   ├── preparar_datos.py     # fase 3
+│   ├── datos.py              # Dataset de PyTorch y aumento de datos
+│   ├── modelo.py             # ViT / ResNet50 congelado + cabeza
+│   ├── entrenar.py           # fase 4
+│   ├── evaluar.py            # fase 5
+│   ├── explicabilidad.py     # mapas de atención (attention rollout)
+│   ├── exportar.py           # ONNX y OpenVINO
+│   └── inferencia.py         # predicción en tiempo real y estabilizador
+├── app/                      # aplicaciones de despliegue (separadas de la ciencia de datos)
+├── tools/                    # verificar entorno, ejecutar notebooks, capturar fotos propias
+├── models/                   # pesos entrenados (la cabeza .pt se sube; el .onnx no)
+└── reports/                  # figuras, tablas y métricas generadas
 ```
 
-## Cómo reproducir la Fase 2
+## Decisiones técnicas principales
 
-1. Descargar el dataset (ver `data/README.md`) y descomprimirlo en `data/raw/`.
-2. Instalar dependencias: `pip install -r requirements.txt`
-3. Ejecutar: `python tools/ejecutar_notebook.py notebooks/01_comprension_de_datos.py`
-   (o abrir el notebook en Jupyter / VS Code y ejecutar todas las celdas).
+- **Transfer learning:** el ViT `google/vit-base-patch16-224` se congela por completo; solo se entrena la cabeza
+  (LayerNorm + Dropout + Linear, unos 24 000 parámetros, menos del 0,1 % del modelo).
+- **División por bloques:** las imágenes consecutivas del dataset son casi idénticas (fase 2), así que la división
+  aleatoria inflaría la exactitud. Se usa 70 / 15 / 15 por tramos contiguos de cada clase, con 50 imágenes descartadas entre tramos.
+- **Mismo recorte en entrenamiento y en la aplicación:** quitar el marco azul y recortar la mano con MediaPipe.
+- **Evaluación honesta:** además del conjunto de prueba, se evalúa con la prueba de Kaggle y con fotos propias de la cámara.
