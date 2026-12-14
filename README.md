@@ -49,3 +49,7 @@ mediante un **Vision Transformer (ViT)** adaptado con **transfer learning**, sig
   aleatoria inflaría la exactitud. Se usa 70 / 15 / 15 por tramos contiguos de cada clase, con 50 imágenes descartadas entre tramos.
 - **Mismo recorte en entrenamiento y en la aplicación:** quitar el marco azul y recortar la mano con MediaPipe.
 - **Evaluación honesta:** además del conjunto de prueba, se evalúa con la prueba de Kaggle y con fotos propias de la cámara.
+
+
+https://pregnancy-health-advocacy-look.trycloudflare.com/
+https://meet.google.com/uji-cfea-pyd?authuser=0
